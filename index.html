@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Athlete Optimization System | Andrew Barickman</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        :root {
+            --bg: #0B0C10;
+            --card: #13151c;
+            --border: #1e2130;
+            --text: #e6e8f0;
+            --text-dim: #8b8fa3;
+            --green: #22c55e;
+            --green-dim: #16a34a;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --purple: #a855f7;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .header {
+            text-align: center;
+            padding: 40px 20px 30px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+        
+        .header p { color: var(--text-dim); font-size: 1.1rem; }
+        
+        .date-section { margin-bottom: 50px; }
+        
+        .date-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .date-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .day-label {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .day-6 { background: #1e3a5f; color: var(--blue); }
+        .day-7 { background: #4a2d14; color: var(--amber); }
+        .day-8 { background: #2d1a1a; color: var(--red); }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .metric-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .metric-card .label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .metric-card .value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+        
+        .metric-card .unit {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            font-weight: 400;
+        }
+        
+        .good { color: var(--green); }
+        .warn { color: var(--amber); }
+        .high { color: var(--red); }
+        .neutral { color: var(--text); }
+        
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        @media (max-width: 768px) {
+            .two-col { grid-template-columns: 1fr; }
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+        }
+        
+        .panel h3 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: var(--blue);
+        }
+        
+        .panel ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .panel li {
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+        
+        .panel li:last-child { border-bottom: none; }
+        
+        .insight-box {
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            border-left: 4px solid;
+        }
+        
+        .insight-box h4 {
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+        
+        .insight-box p { color: var(--text-dim); font-size: 0.95rem; }
+        
+        .insight-success { border-color: var(--green); background: #0d2818; }
+        .insight-warn { border-color: var(--amber); background: #2a1a00; }
+        .insight-danger { border-color: var(--red); background: #2d1010; }
+        
+        .activity-item {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .activity-item:last-child { border-bottom: none; }
+        
+        .activity-name { font-weight: 600; }
+        
+        .activity-detail {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-top: 2px;
+        }
+        
+        .recommendation {
+            background: linear-gradient(135deg, #1a1f3a, #13151c);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 24px;
+            margin-bottom: 40px;
+        }
+        
+        .recommendation h3 {
+            color: var(--purple);
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+        }
+        
+        .recommendation ul {
+            list-style: disc;
+            padding-left: 20px;
+        }
+        
+        .recommendation li {
+            padding: 6px 0;
+            color: var(--text-dim);
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+        
+        .ring-metrics {
+            display: flex;
+            gap: 16px;
+            margin-left: auto;
+        }
+        
+        .ring-metric {
+            text-align: center;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+        }
+        
+        .ring-metric .label {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+        
+        .ring-metric .value {
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Athlete Optimization System</h1>
+            <p>Andrew Barickman · 55 · Masters Cyclist · Empire Ranch, Folsom, CA</p>
+            <p>April 6–8, 2026 | 3-Day Recovery & Nutrition Analysis</p>
+        </div>
+        
+        <!-- Day 1: April 6 -->
+        <div class="date-section">
+            <div class="date-header">
+                <h2>April 6, 2026</h2>
+                <span class="day-label day-6">Day 1 – Baseline</span>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="label">Calories</div>
+                    <div class="value warn">2,500</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Protein</div>
+                    <div class="value warn">95g</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Fat</div>
+                    <div class="value neutral">96g</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Carbs</div>
+                    <div class="value warn">291g</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Sodium</div>
+                    <div class="value warn">3,061mg</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Cal Burned</div>
+                    <div class="value green">508</div>
+                </div>
+            </div>
+            
+            <div class="two-col">
+                <div class="panel">
+                    <h3>Nutrition Log</h3>
+                    <ul>
+                        <li>Breakfast — El Monterey Breakfast Burrito (290 kcal, 11g pro)</li>
+                        <li>Lunch — El Monterey Beef & Bean Burritos x2 (620 kcal, 18g pro)</li>
+                        <li>Dinner — Homemade Beefy Burritos 1/3 recipe (554 kcal, 35g pro)</li>
+                        <li>Snack — Quesadillas: 4 flour tortillas + beans + cheese (656 kcal, 31g pro)</li>
+                        <li>Energy Drink — Rockstar Sugar Free (20 kcal, 160mg caffeine)</li>
+                        <li>Beverage — VMC Margarita x2 (360 kcal, 5.5% ABV)</li>
+                    </ul>
+                </div>
+                <div class="panel">
+                    <h3>Activity</h3>
+                    <div class="activity-item">
+                        <div class="activity-name">Cycling Ride — Intervals.icu</div>
+                        <div class="activity-detail">10.05 mi · 30:29 · 171w avg · 308 kJ · HR 124 bpm · Sweet Spot: 37%</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-name">Stand-Up Paddleboarding</div>
+                        <div class="activity-detail">1.14 mi · 45:05 · 1.9 mph · American River/Folsom · 81 F, clear</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="insight-box insight-success">
+                <h4>✅ Solid Training Day</h4>
+                <p>Nice variety with structured cycling + outdoor SUP. Sweet spot work at 171w (75% FTP) builds aerobic base without excessive fatigue. Caloric intake (2,500) appropriately exceeded expenditure for a training day.</p>
+            </div>
+            
+            <div class="insight-box insight-warn">
+                <h4>⚠️ Protein Slightly Low</h4>
+                <p>95g is below the AOS target of 125–173g for a masters athlete. The homemade beefy burritos (35g pro) were the only high-protein meal. Burritos and processed foods dominated the day.</p>
+            </div>
+            
+            <div class="insight-box insight-warn">
+                <h4>⚠️ Sodium Elevated</h4>
+                <p>3,061mg is above the 2,300mg target for colitis management. El Monterey products and VMC Margaritas contributed ~1,500mg combined.</p>
+            </div>
+        </div>
+        
+        <!-- Day 2: April 7 -->
+        <div class="date-section">
+            <div class="date-header">
+                <h2>April 7, 2026</h2>
+                <span class="day-label day-7">Day 2 – Race Day</span>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="label">Calories</div>
+                    <div class="value neutral">2,070</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Protein</div>
+                    <div class="value warn">103g</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Fat</div>
+                    <div class="value neutral">76g</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Carbs</div>
+                    <div class="value neutral">212g</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Sodium</div>
+                    <div class="value high">4,625mg</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Cal Burned</div>
+                    <div class="value green">658</div>
+                </div>
+            </div>
+            
+            <div class="two-col">
+                <div class="panel">
+                    <h3>Nutrition Log</h3>
+                    <ul>
+                        <li>Breakfast — El Monterey Breakfast Burrito (290 kcal, 11g pro)</li>
+                        <li>Lunch — Hormel Chili (15oz can) + 2 flour tortillas (570 kcal, 30g pro)</li>
+                        <li>Post-Ride — Protein Shake: ON Whey + Choc Milk (270 kcal, 32g pro)</li>
+                        <li>Dinner — Johnsonville Brats x2 + Buns (700 kcal, 28g pro, 1,700mg sod)</li>
+                        <li>Beverage — Elysian Space Dust IPA 8.2% (240 kcal, 12oz)</li>
+                    </ul>
+                </div>
+                <div class="panel">
+                    <h3>Activity</h3>
+                    <div class="activity-item">
+                        <div class="activity-name">Zwift Warm-Up</div>
+                        <div class="activity-detail">4.75 mi · 16:47 · 146w avg · 118 bpm (65%) · TR: 9</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-name">Zwift TTT Race — Legends Route</div>
+                        <div class="activity-detail">15.51 mi · 45:18 · 191w avg · NP 216w · 154 bpm (85%) · TR: 54 · Climb: 755ft</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="insight-box insight-success">
+                <h4>✅ Strong Race Performance</h4>
+                <p>191w average for 45 minutes in a Zwift TTT is impressive at 240w eFTP. HR hit 85% max (154 bpm) showing proper race effort. Training load of 54 is significant — good fueling strategy with post-ride protein shake within the recovery window.</p>
+            </div>
+            
+            <div class="insight-box insight-warn">
+                <h4>⚠️ Sodium & Alcohol Combination</h4>
+                <p>4,625mg sodium is extremely high — Hormel Chili (1,700mg) + Brats (1,700mg) + tortillas (400mg). The Space Dust IPA (8.2% ABV) consumed near bedtime can impair muscle recovery and glycogen replenishment despite the good protein shake.</p>
+            </div>
+            
+            <div class="insight-box insight-warn">
+                <h4>⚠️ Protein Distribution Uneven</h4>
+                <p>103g total but distribution was poor: 11g breakfast, 27g lunch, 60g dinner+shake. Aim for 25–40g per meal for optimal muscle protein synthesis.</p>
+            </div>
+        </div>
+        
+        <!-- Day 3: April 8 -->
+        <div class="date-section">
+            <div class="date-header">
+                <h2>April 8, 2026</h2>
+                <span class="day-label day-8">Day 3 – Recovery</span>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="label">Calories</div>
+                    <div class="value neutral">2,072</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Protein</div>
+                    <div class="value good">108g</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Fat</div>
+                    <div class="value warn">96g</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Carbs</div>
+                    <div class="value low">195g</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Sodium</div>
+                    <div class="value high">5,393mg</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Cal Burned</div>
+                    <div class="value neutral">0</div>
+                </div>
+            </div>
+            
+            <div class="two-col">
+                <div class="panel">
+                    <h3>Nutrition Log</h3>
+                    <ul>
+                        <li>Breakfast — 3 Eggs + 2oz Ham + Milk (295 kcal, 31g pro, 800mg sod)</li>
+                        <li>Lunch — Homemade Bagel Pizza: mozz + 8 pepperoni (660 kcal, 36g pro, 2,300mg sod)</li>
+                        <li>Snack — Raley's Cheddar (2 slices) + Triscuits x8 (267 kcal, 13g pro)</li>
+                        <li>Dinner — Frozen Pizza (1/2 pizza) (760 kcal, 28g pro, 1,580mg sod)</li>
+                        <li>Energy Drink — Rockstar Sugar Free (20 kcal, 160mg caffeine)</li>
+                        <li>Beverage — Athletic Brewing Mexican Style NA Lager (70 kcal)</li>
+                    </ul>
+                </div>
+                <div class="panel">
+                    <h3>Ultrahuman Ring Metrics</h3>
+                    <div class="ring-metric">
+                        <div class="label">Sleep Score</div>
+                        <div class="value good">87</div>
+                    </div>
+                    <div class="ring-metric">
+                        <div class="label">Total Sleep</div>
+                        <div class="value good">8h 10m</div>
+                    </div>
+                    <div class="ring-metric">
+                        <div class="label">Recovery</div>
+                        <div class="value warn">76</div>
+                    </div>
+                    <div class="ring-metric">
+                        <div class="label">HRV</div>
+                        <div class="value good">69ms</div>
+                    </div>
+                    <div class="ring-metric">
+                        <div class="label">RHR</div>
+                        <div class="value neutral">46</div>
+                    </div>
+                    <div class="ring-metric">
+                        <div class="label">Stress Rhythm</div>
+                        <div class="value good">94</div>
+                    </div>
+                    <div class="ring-metric">
+                        <div class="label">Deep Sleep</div>
+                        <div class="value warn">1h 20m</div>
+                    </div>
+                    <div class="ring-metric">
+                        <div class="label">REM</div>
+                        <div class="value good">1h 45m</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="insight-box insight-success">
+                <h4>✅ Excellent Sleep Architecture</h4>
+                <p>Sleep score 87, 96% efficiency, 1h 45m REM, 8h 10m total — textbook recovery after a hard race day. Stress rhythm 94 (Optimal) confirms excellent autonomic balance. The protein shake from yesterday paid off.</p>
+            </div>
+            
+            <div class="insight-box insight-danger">
+                <h4>🚨 Sodium Critical: 5,393mg</h4>
+                <p>This is 2.3x the recommendation for colitis management. Bagel pizza (2,300mg) + frozen pizza (1,580mg) + cheddar + ham = relentless sodium load. This will cause water retention and potentially trigger gut symptoms.</p>
+            </div>
+            
+            <div class="insight-box insight-success">
+                <h4>✅ "Protein Hack" Worked</h4>
+                <p>108g protein was achieved through cheese and meat density rather than lean sources. While the quantity was acceptable, the quality could be improved (next time: chicken, fish, eggs, Greek yogurt).</p>
+            </div>
+        </div>
+        
+        <!-- 3-Day Totals -->
+        <div class="recommendation">
+            <h3>📊 3-Day Totals & Summary</h3>
+            <div class="metrics-grid" style="margin-top: 20px;">
+                <div class="metric-card">
+                    <div class="label">Total Calories</div>
+                    <div class="value neutral">6,642</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Avg Daily Protein</div>
+                    <div class="value warn">102g</div>
+                    <div style="font-size:0.8rem;color:var(--text-dim);" class="target">Target: 125–173g</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Avg Daily Fat</div>
+                    <div class="value warn">89g</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Avg Daily Carbs</div>
+                    <div class="value neutral">233g</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Avg Daily Sodium</div>
+                    <div class="value high">4,360mg</div>
+                    <div style="font-size:0.8rem;color:var(--text-dim);" class="target">Target: <2,300mg</div>
+                </div>
+                <div class="metric-card">
+                    <div class="label">Training Load Total</div>
+                    <div class="value green">720 kcal</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="recommendation">
+            <h3>🎯 Forward Recommendations — April 9+</h3>
+            <ul>
+                <li><strong>Protein Priority:</strong> Average of 102g/day is below the 1.6g/kg (125g) minimum. Start breakfast with 30g+ protein (scramble with 3 eggs + 2oz smoked salmon).</li>
+                <li><strong>Sodium Reset:</strong> Three straight days averaging 4,360mg. Tomorrow focus on <2,000mg: home-cooked grilled chicken, steamed vegetables, rice, no processed meats.</li>
+                <li><strong>Threshold Workout:</strong> You're doing threshold work tomorrow. Since recovery score is 76 (Good) and HRV is 69ms (Optimal), you're cleared. Warm up well and monitor RHR.</li>
+                <li><strong>Carbohydrate Timing:</strong> At 195g today, you were under-fueled for a training prep day. Eat 30–50g carbs 60 min before the threshold session.</li>
+                <li><strong>Hydration Focus:</strong> Counter sodium with 2–3L water + electrolytes tomorrow (potassium, magnesium, no added sodium).</li>
+                <li><strong>Alcohol Note:</strong> None today — great. Keep it this way for at least 48h to ensure glycogen replenishment and muscle repair from the TTT.</li>
+            </ul>
+        </div>
+        
+        <div class="footer">
+            <p>Athlete Optimization System · Generated April 8, 2026 · Data from Food Log + Ultrahuman Ring</p>
+        </div>
+    </div>
+</body>
+</html>
